@@ -1,6 +1,5 @@
 """Zoom API client for creating scheduled meetings."""
 
-import os
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -33,9 +32,8 @@ def build_payload(topic: str, start_utc: str, duration_min: int, tz: str) -> dic
     }
 
 
-def create_meeting(topic: str, start_utc: str, duration_min: int, tz: str) -> dict:
-    host = os.environ["ZOOM_HOST_EMAIL"]
-    url = f"{API_BASE}/users/{host}/meetings"
+def create_meeting(topic: str, start_utc: str, duration_min: int, tz: str, host_email: str) -> dict:
+    url = f"{API_BASE}/users/{host_email}/meetings"
     payload = build_payload(topic, start_utc, duration_min, tz)
     response = authed_request("POST", url, json=payload)
     response.raise_for_status()

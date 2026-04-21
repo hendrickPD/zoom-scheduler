@@ -1,6 +1,7 @@
 """CLI entry point for zoom-schedule."""
 
 import json
+import os
 import sys
 
 import click
@@ -14,9 +15,15 @@ from .client import build_payload, create_meeting, to_utc_z
 @click.option("--start", "start", required=True, help='Start time "YYYY-MM-DD HH:MM" in --tz.')
 @click.option("--duration", required=True, type=int, help="Duration in minutes.")
 @click.option("--tz", default="America/Los_Angeles", show_default=True, help="IANA timezone for --start.")
+@click.option("--host-email", default=None, help="Create the meeting as this licensed Zoom user. Defaults to ZOOM_HOST_EMAIL from .env.")
 @click.option("--dry-run", is_flag=True, help="Print the request payload and exit without calling Zoom.")
-def main(topic: str, start: str, duration: int, tz: str, dry_run: bool) -> None:
+def main(topic: str, start: str, duration: int, tz: str, host_email: str | None, dry_run: bool) -> None:
     load_dotenv()
+
+    host_email = host_email or os.environ.get("ZOOM_HOST_EMAIL")
+    if not host_email and not dry_run:
+        click.echo("Need --host-email or ZOOM_HOST_EMAIL in .env", err=True)
+        sys.exit(1)
 
     try:
         start_utc = to_utc_z(start, tz)
@@ -29,10 +36,13 @@ def main(topic: str, start: str, duration: int, tz: str, dry_run: bool) -> None:
     if dry_run:
         click.echo("DRY RUN — would POST this payload:")
         click.echo(json.dumps(payload, indent=2))
+        if host_email:
+            click.echo(f"Host: {host_email}")
         return
 
-    meeting = create_meeting(topic, start_utc, duration, tz)
+    meeting = create_meeting(topic, start_utc, duration, tz, host_email)
     click.echo("Meeting created")
+    click.echo(f"Host: {host_email}")
     click.echo(f"Topic: {meeting.get('topic', topic)}")
     click.echo(f"Start: {start} ({tz})")
     click.echo(f"Join URL: {meeting.get('join_url', '')}")

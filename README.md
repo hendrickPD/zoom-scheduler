@@ -51,12 +51,18 @@ zoom-schedule --topic "Design review" --start "2026-04-22 14:00" --duration 30
 
 # Override the timezone
 zoom-schedule --topic "EU sync" --start "2026-04-22 15:00" --duration 45 --tz Europe/Berlin
+
+# Schedule as a different licensed user on the account (avoids "meeting in progress"
+# clashes when one person hosts back-to-back meetings). Requires admin-level scope.
+zoom-schedule --topic "Capri's call" --start "2026-04-22 14:00" --duration 30 \
+  --host-email capri@palmdrive.vc
 ```
 
 On success, prints:
 
 ```
 Meeting created
+Host: hendrick@palmdrive.vc
 Topic: Design review
 Start: 2026-04-22 14:00 (America/Los_Angeles)
 Join URL: https://zoom.us/j/...

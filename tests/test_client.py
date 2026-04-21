@@ -77,7 +77,7 @@ def test_create_meeting_sends_expected_payload_and_auth():
         status=201,
     )
 
-    result = client.create_meeting("Foo", "2026-04-22T21:00:00Z", 30, "America/Los_Angeles")
+    result = client.create_meeting("Foo", "2026-04-22T21:00:00Z", 30, "America/Los_Angeles", "host@example.com")
     assert result["id"] == 123
 
     meeting_req = responses.calls[1].request
@@ -122,10 +122,33 @@ def test_token_refresh_on_401():
         status=201,
     )
 
-    result = client.create_meeting("Bar", "2026-04-22T21:00:00Z", 15, "America/Los_Angeles")
+    result = client.create_meeting("Bar", "2026-04-22T21:00:00Z", 15, "America/Los_Angeles", "host@example.com")
     assert result["id"] == 456
 
     # Call order: token (stale), meeting (401), token (fresh), meeting (201)
     assert len(responses.calls) == 4
     assert responses.calls[1].request.headers["Authorization"] == "Bearer tok_stale"
     assert responses.calls[3].request.headers["Authorization"] == "Bearer tok_fresh"
+
+
+@responses.activate
+def test_create_meeting_respects_host_email_override():
+    responses.add(
+        responses.POST,
+        TOKEN_URL,
+        json={"access_token": "tok_1", "expires_in": 3600},
+        status=200,
+    )
+    responses.add(
+        responses.POST,
+        "https://api.zoom.us/v2/users/capri@palmdrive.vc/meetings",
+        json={"id": 789, "join_url": "https://zoom.us/j/789", "password": "pq"},
+        status=201,
+    )
+
+    result = client.create_meeting(
+        "Capri call", "2026-04-22T21:00:00Z", 30, "America/Los_Angeles",
+        host_email="capri@palmdrive.vc",
+    )
+    assert result["id"] == 789
+    assert responses.calls[1].request.url.endswith("/users/capri@palmdrive.vc/meetings")
