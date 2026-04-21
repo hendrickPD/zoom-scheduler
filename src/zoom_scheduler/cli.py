@@ -21,8 +21,21 @@ def main(topic: str, start: str, duration: int, tz: str, host_email: str | None,
     load_dotenv()
 
     host_email = host_email or os.environ.get("ZOOM_HOST_EMAIL")
+    missing = [v for v in ("ZOOM_ACCOUNT_ID", "ZOOM_CLIENT_ID", "ZOOM_CLIENT_SECRET") if not os.environ.get(v)]
+    if missing and not dry_run:
+        click.echo(
+            f"Missing Zoom credentials: {', '.join(missing)}.\n"
+            "Run `zoom-schedule-init` to set them up interactively, "
+            "or edit .env manually.",
+            err=True,
+        )
+        sys.exit(1)
     if not host_email and not dry_run:
-        click.echo("Need --host-email or ZOOM_HOST_EMAIL in .env", err=True)
+        click.echo(
+            "Need --host-email or ZOOM_HOST_EMAIL in .env. "
+            "Run `zoom-schedule-init` to set it up.",
+            err=True,
+        )
         sys.exit(1)
 
     try:

@@ -17,6 +17,7 @@ dev = [
 
 [project.scripts]
 zoom-schedule = "zoom_scheduler.cli:main"
+zoom-schedule-init = "zoom_scheduler.init_cli:main"
 
 [build-system]
 requires = ["hatchling"]

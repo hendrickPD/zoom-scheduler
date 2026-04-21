@@ -24,13 +24,16 @@ least once (see Known issues below).
 ```bash
 git clone <this repo>
 cd zoom-scheduler
-cp .env.example .env
-# edit .env and fill in the four values
 
 python -m venv .venv
 source .venv/bin/activate
 pip install -e .[dev]
+
+# Prompts for the four credentials and writes .env
+zoom-schedule-init
 ```
+
+If you'd rather edit the file by hand, `cp .env.example .env` still works.
 
 Or with [uv](https://github.com/astral-sh/uv):
 
